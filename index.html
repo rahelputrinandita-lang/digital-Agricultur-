@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123c2d">
+  <meta name="description" content="PWA monitoring kondisi tanah dan pencahayaan tanaman secara real-time.">
+  <title>Digital Agriculture</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">🌱</div><div><strong>Digital Agriculture</strong><small>Smart Monitoring System</small></div></div>
+      <nav id="nav">
+        <button class="nav-item active" data-page="dashboard">▦ <span>Dashboard</span></button>
+        <button class="nav-item" data-page="history">▥ <span>Grafik & Riwayat</span></button>
+        <button class="nav-item" data-page="dikw">◈ <span>Analisis DIKW</span></button>
+        <button class="nav-item" data-page="recommendation">✧ <span>Rekomendasi</span></button>
+      </nav>
+      <div class="side-note"><span class="pulse"></span> Sistem monitoring<br><small>Data sensor & simulasi</small></div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">SMART FARMING / MONITORING</div><h1 id="page-title">Dashboard Sensor</h1></div>
+        <div class="top-actions"><button class="mode-chip" id="mode-chip" type="button" title="Klik untuk beralih antara mode real-time dan simulasi">● MODE REAL-TIME</button><button class="icon-btn" id="refresh-btn" type="button" title="Perbarui data">↻</button></div>
+      </header>
+      <section class="content">
+        <div class="welcome-row">
+          <div><h2>Selamat datang 👋</h2><p>Pantau kondisi tanah dan pencahayaan tanaman dalam satu tampilan.</p></div>
+          <div class="last-update">Pembaruan terakhir <strong id="last-update">—</strong></div>
+        </div>
+        <section id="page-dashboard" class="page active">
+          <div class="status-banner" id="status-banner"><div><span class="status-dot" id="connection-dot"></span><strong id="connection-label">Menghubungkan ke backend...</strong><p id="connection-detail">Mengambil pembacaan sensor FC-28 dan BH1750 dari Blynk IoT.</p></div><span class="status-icon">⌁</span></div>
+          <div class="section-heading"><div><h3>Kondisi lingkungan</h3><p>Ringkasan pembacaan sensor</p></div><span class="muted">PEMBACAAN TERKINI</span></div>
+          <div class="metric-grid">
+            <article class="metric-card"><div class="metric-top"><span class="metric-icon blue">💧</span><span class="metric-tag">FC-28</span></div><div class="metric-label">Soil Moisture <small id="soil-unit">ADC</small></div><div class="metric-value" id="soil-value">—</div><div class="metric-foot"><span id="soil-status">Menunggu data</span><span class="mini-bar"><i id="soil-bar"></i></span></div></article>
+            <article class="metric-card"><div class="metric-top"><span class="metric-icon amber">☀</span><span class="metric-tag">BH1750</span></div><div class="metric-label">Ambient Light <small>lux</small></div><div class="metric-value" id="light-value">—</div><div class="metric-foot"><span id="light-status">Menunggu data</span><span class="mini-bar"><i id="light-bar"></i></span></div></article>
+          </div>
+          <div class="section-heading"><div><h3>Ringkasan monitoring</h3><p>Interpretasi awal berdasarkan data yang tersedia</p></div></div>
+          <div class="insight-grid"><article class="insight-card"><span class="insight-symbol">◷</span><div><strong>Interval pembaruan</strong><p id="interval-label">5 detik (mode real-time)</p></div></article><article class="insight-card"><span class="insight-symbol">⌖</span><div><strong>Sumber data</strong><p id="source-label">ESP32 melalui Blynk IoT</p></div></article></div>
+          <p class="disclaimer">Catatan: FC-28 saat ini ditampilkan sebagai nilai ADC mentah, bukan persentase kadar air tanah. Interpretasi agronomis memerlukan kalibrasi dan informasi jenis tanaman serta media tanam.</p>
+        </section>
+        <section id="page-history" class="page">
+          <div class="section-heading"><div><h3>Perubahan pembacaan</h3><p>Riwayat data sensor terbaru</p></div><span class="muted">MAKS. 20 DATA</span></div>
+          <div class="chart-card"><div class="chart-title"><strong>Soil Moisture (ADC)</strong><span class="legend"><i class="legend-blue"></i> FC-28</span></div><canvas id="soil-chart" height="180"></canvas></div>
+          <div class="chart-card"><div class="chart-title"><strong>Ambient Light (lux)</strong><span class="legend"><i class="legend-amber"></i> BH1750</span></div><canvas id="light-chart" height="180"></canvas></div>
+          <div class="table-card"><div class="chart-title"><strong>Riwayat pembacaan</strong><button class="text-btn" id="clear-history">Hapus riwayat</button></div><div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Soil ADC</th><th>Light (lux)</th><th>Sumber</th></tr></thead><tbody id="history-body"></tbody></table></div></div>
+        </section>
+        <section id="page-dikw" class="page">
+          <div class="section-heading"><div><h3>Kerangka DIKW</h3><p>Mengubah data sensor menjadi informasi pendukung keputusan</p></div></div>
+          <div class="dikw-list">
+            <article class="dikw-card"><div class="dikw-letter">D</div><div><span class="dikw-name">DATA</span><h3 id="d-data">Nilai sensor mentah</h3><p>FC-28: <b id="d-soil">—</b> ADC · BH1750: <b id="d-light">—</b> lux.</p></div></article>
+            <article class="dikw-card"><div class="dikw-letter">I</div><div><span class="dikw-name">INFORMATION</span><h3 id="d-info">Informasi kondisi</h3><p id="d-info-text">Data sensor akan diringkas di sini.</p></div></article>
+            <article class="dikw-card"><div class="dikw-letter">K</div><div><span class="dikw-name">KNOWLEDGE</span><h3>Pengetahuan kontekstual</h3><p>Nilai sensor perlu dibandingkan dengan hasil kalibrasi, karakteristik tanah, fase pertumbuhan, dan kebutuhan tanaman.</p></div></article>
+            <article class="dikw-card"><div class="dikw-letter">W</div><div><span class="dikw-name">WISDOM</span><h3>Keputusan yang bijak</h3><p>Gunakan hasil monitoring sebagai bahan pemeriksaan lapangan. Hindari keputusan penyiraman atau naungan hanya dari angka mentah.</p></div></article>
+          </div>
+        </section>
+        <section id="page-recommendation" class="page">
+          <div class="section-heading"><div><h3>Rekomendasi kondisi tanaman</h3><p>Saran pemeriksaan berdasarkan data yang tersedia</p></div></div>
+          <div class="recommendation-card"><div class="rec-icon">💧</div><div><span class="rec-kicker">KELEMBAPAN TANAH</span><h3 id="rec-soil-title">Perlu kalibrasi sensor</h3><p id="rec-soil-text">Nilai ADC FC-28 belum dapat langsung diterjemahkan menjadi kadar air tanah. Bandingkan pembacaan pada tanah kering dan beberapa tingkat kelembapan.</p></div></div>
+          <div class="recommendation-card"><div class="rec-icon">☀️</div><div><span class="rec-kicker">INTENSITAS CAHAYA</span><h3 id="rec-light-title">Pantau perubahan cahaya</h3><p id="rec-light-text">Bandingkan nilai lux pada waktu dan posisi sensor yang konsisten. Kebutuhan cahaya spesifik bergantung pada jenis tanaman dan fase pertumbuhan.</p></div></div>
+          <div class="recommendation-card neutral"><div class="rec-icon">🌿</div><div><span class="rec-kicker">TINDAKAN LAPANGAN</span><h3>Lengkapi informasi budidaya</h3><p>Catat jenis tanaman, umur atau fase pertumbuhan, jenis tanah, kedalaman pemasangan sensor, dan kondisi cuaca agar interpretasi lebih tepat.</p></div></div>
+        </section>
+        <footer>Digital Agriculture · Sistem monitoring kondisi tanah dan pencahayaan tanaman</footer>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+  <script>if ('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));</script>
+</body>
+</html>
